@@ -9,6 +9,9 @@
   check moved from `backends/exllamav3/model.py` to `main.py` in 2026-12. The canary
   pyproject-wheel fallback is removed — it read the Windows wheel version (1.6.7), not the
   runtime floor (1.6.6 at tabby `47281587`).
+- **llama-swap pinned to `2e3459c` (v269-6) and the `--spec-draft-adaptive` canary dropped**
+  (adopted from SelfRef `53589a2`): upstream PR #1301 no longer merges onto `main`, and the
+  RDNA fork no longer carries adaptive drafting. Back to `main` once the PR is rebased.
 
 ## 2026-11-19
 

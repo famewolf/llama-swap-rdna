@@ -97,9 +97,11 @@
 
 # ── llama-swap ─────────────────────────────────────────────────────────
 # Revision of mostlygeek/llama-swap to build llama-swap and vllm-wrapper from
-# (branch, tag such as v255, or sha). main: releases are cut from it every few
-# days and the open PRs below are written against it.
-ARG LLAMA_SWAP_COMMIT="main"
+# (branch, tag such as v255, or sha). Pinned to 2e3459c (v269-6) on 2026-12-06:
+# upstream main moved on and #1301 no longer merges cleanly onto it (conflicts in
+# internal/server/api.go and the fifo scheduler test). Back to "main" once the PR
+# is rebased.
+ARG LLAMA_SWAP_COMMIT="2e3459c8671048862f12b2da4732dc089f587e82"
 
 # Open upstream llama-swap PRs merged on top, same rules as LLAMA_PATCHES
 # (closed PRs are skipped with a notice, conflicts fail the build).
@@ -270,8 +272,6 @@ ARG LLAMA_PATCHES_HEADS=""
 #   - a reworked batch-3..8 mat-vec path (whole-block MMVQ for the FP4 types,
 #     branch-free fp6/fp3 dequant, an IQ3_S register-spill fix) -- exactly the
 #     widths speculative decoding verifies at.
-#   - `--spec-draft-adaptive` / `--spec-draft-n-min`: draft length follows the
-#     measured acceptance rate instead of a fixed `--spec-draft-n-max`.
 #   - Vulkan prefill tuning that also pays on stock K-quants: an LDS bank-conflict
 #     fix in the coopmat matmul tile stride (driver-gated to RADV >= 25.3), f16 B
 #     operand for quantized matmul/matmul_id, a tiled concat-transpose for the
@@ -610,9 +610,6 @@ QHELP=$("$OUT/llama-quantize-rdna" --help 2>&1 || true)
 grep -q 'Q4_0_ROCMFP4_FAST' <<<"$QHELP" || {
     echo "FATAL: llama-quantize-rdna does not know the ROCmFPx types -- the fork lost them" >&2
     head -5 <<<"$QHELP" >&2; exit 1; }
-SHELP=$("$OUT/llama-server-rdna" --help 2>&1 || true)
-grep -q -- '--spec-draft-adaptive' <<<"$SHELP" || {
-    echo "FATAL: llama-server-rdna has no --spec-draft-adaptive -- the fork lost adaptive drafting" >&2; exit 1; }
 { echo "llama_rdna_commit: $(git rev-parse HEAD) (${RDNA_REPO} @ ${RDNA_BRANCH})";
   echo "llama_rdna_types: $(sed -n 's/^ *[0-9]* *or *\(Q[0-9]_[0-9]_ROCM[A-Z0-9_]*\) .*/\1/p' <<<"$QHELP" | sort -u | tr '\n' ' ')"; } \
   > /install/build-info/llama-rdna
