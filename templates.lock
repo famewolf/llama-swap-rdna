@@ -1,0 +1,5 @@
+# Qwen chat templates shipped in /etc/llama-swap/templates/ (Dockerfile ADD).
+# Format: <file> <template_version> <sha256>. scripts/check-qwen-templates.sh
+# compares live Hugging Face heads against this lock (--update rewrites it).
+qwen-fixed.jinja qwen3.8-froggeric-v22.5 e57684bae4156211a55473c5a63be976a405a37ab5be5ae0e5abf1df5349c4b2
+qwen-sharp.jinja qwen3.8-froggeric-v22.5.0 cdff39fb26b60dc90faa292e726655c6b21f62db497846e02e4c4bbab942a84a

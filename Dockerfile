@@ -1507,6 +1507,11 @@ ADD --chmod=0644 ${QWEN_TEMPLATE_URL} /etc/llama-swap/templates/qwen-fixed.jinja
 ADD --chmod=0644 ${QWEN_SHARP_TEMPLATE_URL} /etc/llama-swap/templates/qwen-sharp.jinja
 # --chmod also applies to the directory ADD creates; make it traversable.
 RUN chmod 755 /etc/llama-swap/templates
+# Fail the build if the fetched Sharp template lost its terseness block
+# (upstream restructure) -- scripts/check-qwen-templates.sh guards the
+# version lock; this guards the content the layer actually ships.
+RUN grep -q 'Answer directly, after thinking' /etc/llama-swap/templates/qwen-sharp.jinja \
+ && grep -q 'Answer directly and concisely' /etc/llama-swap/templates/qwen-sharp.jinja
 
 # Fail the build if any binary or backend library has unresolved shared
 # libraries (catches a missing ROCm runtime package or a broken RPATH), and

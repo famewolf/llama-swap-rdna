@@ -9,6 +9,15 @@
 # (SelfRef/llama.cpp-rdna, Vulkan, both tags -- the only build that can load
 # ROCmFP4/ROCmFPx weight files) is the third llama.cpp install. Full config reference:
 # https://github.com/mostlygeek/llama-swap/wiki/Configuration
+#
+# Qwen3.8 chat templates (froggeric fixed / ragdoll Sharp) ship in
+# /etc/llama-swap/templates/. Per backend, select one as follows:
+#   EXL3 (exl3-server):   --prompt-template qwen-sharp   (by name, TabbyAPI)
+#   llama.cpp (all 3):    --chat-template-file /etc/llama-swap/templates/qwen-sharp.jinja
+# llama-swap itself does no template plumbing -- the flag belongs in the
+# model's cmd. Per request, {"terse": false} / {"reasoning_effort": "low"}
+# in chat_template_kwargs toggles the terseness block / effort steering
+# (top-level OpenAI fields never reach the template).
 
 healthCheckTimeout: 300
 logRequests: true
@@ -43,12 +52,40 @@ models:
     cmd: >
       llama-server-rdna
       -hf julianmb/Qwen-3.8-27B-ROCmFP4-FAST-GGUF:FAST
+      --chat-template-file /etc/llama-swap/templates/qwen-sharp.jinja
       --port ${PORT}
       -ngl 999
       --flash-attn on
       --ctx-size 131072
       --cache-type-k f16 --cache-type-v q4_0
       --spec-type draft-mtp --spec-draft-n-max 4
+
+  # Qwen3.8-27B GGUF on stock Vulkan llama-server, Sharp template (the file
+  # ships in the image; llama.cpp replaces the GGUF-embedded template when
+  # the flag is present). Context/KV sizing mirrors qwen38-fp4 above.
+  "qwen38-vulkan":
+    cmd: >
+      llama-server
+      -m /models/Qwen3.8-27B-Q4_K_M.gguf
+      --chat-template-file /etc/llama-swap/templates/qwen-sharp.jinja
+      --port ${PORT}
+      -ngl 999
+      --flash-attn on
+      --ctx-size 131072
+      --cache-type-k f16 --cache-type-v q4_0
+
+  # Qwen3.8-27B on EXL3. exl3-server selects the template by name
+  # (--prompt-template); TabbyAPI resolves it from
+  # /opt/exl3/tabbyAPI/templates/, symlinked to /etc/llama-swap/templates/.
+  "qwen38-exl3":
+    cmd: >
+      exl3-server --host 127.0.0.1 --port ${PORT} --disable-auth true
+      --model-dir /models/exl3 --model-name Qwen3.8-27B-EXL3-3.5bpw
+      --max-seq-len 196608 --cache-size 196608 --cache-mode Q8
+      --chunk-size 4096 --max-batch-size 1 --warmup true
+      --vision true --vision-offload true --reasoning true
+      --reasoning-start-token "<think>" --reasoning-end-token "</think>"
+      --tool-format qwen3_coder --prompt-template qwen-sharp
 
   "whisper":
     checkEndpoint: /v1/audio/transcriptions/
