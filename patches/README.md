@@ -12,6 +12,16 @@ diff against the tree that has ALL the other `LLAMA_PATCHES` merges in it --
 these patches are applied last, so a diff taken against plain master fails on
 any file a later PR also touches.
 
+## 25592-rebased.patch
+
+Upstream PR #25592 (server: exact-position checkpoint restore for hybrid/recurrent
+models), rebased on 2026-10-20 onto master `84e66d032` + `30283`. Master's #30666
+rewrote the same checkpoint-invalidation block: it now erases a checkpoint that covers
+tokens not shared with the new prompt (`n_tokens > n_prefix`). The patch keeps both
+rules -- a checkpoint goes if either says so -- which can only cost a reuse, never keep
+a stale state. The rest of the PR is untouched. Delete it and put `25592` back in
+`LLAMA_PATCHES` once the author rebases.
+
 ## 25666-rebased.patch
 
 Upstream PR #25666 (Vulkan: do not enable MMVQ for speculative-decode steps on
@@ -37,13 +47,22 @@ discrete GPU**. Run `benchmark` against a stock-Vulkan MTP model on a quiet GPU;
 rather than carrying it. Delete it and put `25666` back in `LLAMA_PATCHES` the
 moment the author rebases.
 
+## 28333-rebased.patch
+
+Upstream PR #28333 (speculative: zero the MTP carrier at sequence start), rebased
+on 2026-10-05 onto master `e117148a4` + the PRs in `LLAMA_PATCHES` + `25666-rebased.patch`.
+Identical deterministic requests produced different tokens because the hidden-state
+carrier of the previous request leaked into the first draft of the next one.
+
+Master moved the MTP catch-up decode to `llama_batch_ext`: the per-sequence
+`set_h()` call the PR edits is gone, replaced by one loop that adds each token and
+picks its embedding row. The patch puts the PR's zero-fill into that loop, at the
+first token of a sequence whose position is 0 -- the same condition as the PR, one
+hunk. Re-anchored on 2026-10-10 (master `781dbc5ac` + `30283`): that loop now names the
+token `t` and adds vision tokens by embedding, so the hunk sits after the
+`add`/`add_embd` branch and reads `t.pos[0]`; the logic is unchanged. Delete it and put `28333` back in `LLAMA_PATCHES` once the author rebases.
+
 ## Retired
-
-### 25592-rebased.patch and 28333-rebased.patch (removed 2026-12-06)
-
-Upstream's server and speculative-decoding rewrites (about a thousand commits of master) moved
-the code both patches edit: they no longer apply, and the PRs themselves conflict with master.
-Dropped rather than re-ported; put `25592` / `28333` back in `LLAMA_PATCHES` once their authors rebase.
 
 ### 28243-rebased.patch (removed 2026-09-18)
 

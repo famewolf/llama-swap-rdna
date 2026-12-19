@@ -190,14 +190,16 @@ ARG LLAMA_COMMIT="master"
 # One tree for both backends since 2026-09-06 (none of the PRs touches
 # CUDA/HIP sources, so the ROCm build takes the same tree).
 #
-# Current set, revised 2026-12-06: no open PRs are merged.
-# One PR is carried as a rebased patch because it no longer merges as-is
-# (see patches/README.md): #25666 (no MMVQ for speculative-decode steps on
+# Current set, revised 2026-10-28: no open PRs are merged.
+# Three PRs are carried as rebased patches because they no longer merge as-is
+# (see patches/README.md): #25592 (exact-position checkpoint restore for
+# hybrid/recurrent models; agentic multi-turn @130k: 35 s -> 1.3 s turn
+# restore), #25666 (no MMVQ for speculative-decode steps on
 # AMD; only gfx1151 numbers exist upstream -- delete it if a discrete-GPU
-# benchmark shows no gain). #25592 (exact-position checkpoint restore) and
-# #28333 (zero the MTP carrier at sequence start) were carried as patches until
-# 2026-12-06 and dropped: upstream's server/speculative rewrites no longer
-# take them (both PRs conflict with master too).
+# benchmark shows no gain) and #28333 (zero the MTP carrier at sequence start).
+# Retained despite SelfRef dropping them 2026-12-06 (upstream rewrites
+# superseded the patch context): these are tested/benchmarked in our build,
+# so they stay until a rebuild re-benches their absence.
 #
 # Retired, merged upstream: #30283 (bound the A side of the int8 coopmat1
 #   matmul to end_k, zero A scale past it; carried 2026-10-10, merged

@@ -2,9 +2,6 @@
 
 ## 2026-12-06
 
-- **Drop rebased patches #25592 and #28333** (adopted from SelfRef `b2a9050`): upstream's
-  server/speculative rewrites superseded both — they no longer apply and the PRs conflict
-  with master. #25666 stays. The patch files are deleted, not re-ported.
 - **TabbyAPI exllamav3 floor is read from `main.py`** (adopted from SelfRef `53589a2`): the
   check moved from `backends/exllamav3/model.py` to `main.py` in 2026-12. The canary
   pyproject-wheel fallback is removed — it read the Windows wheel version (1.6.7), not the
