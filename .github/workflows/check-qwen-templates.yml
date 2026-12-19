@@ -1,0 +1,60 @@
+name: Check Qwen templates
+
+# The Dockerfile ADDs both Qwen chat templates from floating Hugging Face
+# URLs, so every scheduled rebuild ships the latest upstream. This cheap
+# daily job is the alarm between rebuilds: it compares the live HF heads
+# against templates.lock and opens/updates an issue when upstream moves,
+# so a template bump is a deliberate commit + rebuild, not a silent surprise
+# in whatever image gets built next.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare templates.lock against live Hugging Face heads
+        id: check
+        run: |
+          set +e
+          scripts/check-qwen-templates.sh | tee /tmp/check-out.txt
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          # 1 = upstream moved; 2 = fetch/parse/terseness-guard error. Both need a human.
+          if [ "$rc" != 0 ]; then echo "drift=true" >> "$GITHUB_OUTPUT"; fi
+          exit 0
+
+      - name: Open or update issue on drift
+        if: steps.check.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create "template-update" --force >/dev/null 2>&1 || true
+          title="Qwen chat templates outdated or check failing (upstream moved?)"
+          body=$(cat /tmp/check-out.txt)
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Upstream moved again ($(date -u +%Y-%m-%d)):
+          \`\`\`
+          $body
+          \`\`\`
+          Refresh with \`scripts/check-qwen-templates.sh --update\`, commit \`templates.lock\`, and rebuild (push or scheduled build) to ship it."
+          else
+            gh issue create --title "$title" --label "template-update" --body "A shipped Qwen chat template no longer matches its upstream head:
+
+          \`\`\`
+          $body
+          \`\`\`
+
+          Refresh with \`scripts/check-qwen-templates.sh --update\`, commit \`templates.lock\`, and rebuild (push or scheduled build) to ship it. The Dockerfile ADDs float on the HF URLs, so the next build picks the new template up either way -- this issue makes the bump deliberate."
+          fi
