@@ -190,13 +190,14 @@ ARG LLAMA_COMMIT="master"
 # One tree for both backends since 2026-09-06 (none of the PRs touches
 # CUDA/HIP sources, so the ROCm build takes the same tree).
 #
-# Current set, revised 2026-10-28: no open PRs are merged.
-# Three PRs are carried as rebased patches because they no longer merge as-is
-# (see patches/README.md): #25592 (exact-position checkpoint restore for
-# hybrid/recurrent models; agentic multi-turn @130k: 35 s -> 1.3 s turn
-# restore), #25666 (no MMVQ for speculative-decode steps on
+# Current set, revised 2026-12-06: no open PRs are merged.
+# One PR is carried as a rebased patch because it no longer merges as-is
+# (see patches/README.md): #25666 (no MMVQ for speculative-decode steps on
 # AMD; only gfx1151 numbers exist upstream -- delete it if a discrete-GPU
-# benchmark shows no gain) and #28333 (zero the MTP carrier at sequence start).
+# benchmark shows no gain). #25592 (exact-position checkpoint restore) and
+# #28333 (zero the MTP carrier at sequence start) were carried as patches until
+# 2026-12-06 and dropped: upstream's server/speculative rewrites no longer
+# take them (both PRs conflict with master too).
 #
 # Retired, merged upstream: #30283 (bound the A side of the int8 coopmat1
 #   matmul to end_k, zero A scale past it; carried 2026-10-10, merged
@@ -1117,15 +1118,10 @@ cd /
 python -c "import torch; from exllamav3.ext import exllamav3_ext; print('exllamav3_ext loads, torch', torch.__version__, torch.version.hip)"
 (cd /opt/exl3/tabbyAPI && python main.py --help >/dev/null)
 # TabbyAPI's main branch raises its exllamav3 floor ahead of the fork, and only
-# checks it at model load: run the same check here so a mismatch fails the build.
+# checks it at startup or model load: run the same check here so a mismatch fails
+# the build. (The check moved from backends/exllamav3/model.py to main.py in 2026-12.)
 floor=$(sed -n 's/.*check_package_version("exllamav3", "\([0-9.]*\)").*/\1/p' \
-    /opt/exl3/tabbyAPI/backends/exllamav3/model.py || true)
-# Current tabbyAPI moved the floor to its pyproject wheel URL; read it there so
-# the canary still verifies the source-built engine instead of skipping.
-if [ -z "$floor" ]; then
-  floor=$(sed -n 's|.*exllamav3/releases/download/v\([0-9.]*\)/.*|\1|p' \
-    /opt/exl3/tabbyAPI/pyproject.toml | head -1 || true)
-fi
+    /opt/exl3/tabbyAPI/main.py /opt/exl3/tabbyAPI/backends/exllamav3/model.py | head -1)
 [ -n "$floor" ] || { echo "FATAL: TabbyAPI's exllamav3 version check not found" >&2; exit 1; }
 (cd /opt/exl3/tabbyAPI && python -c "from common.optional_dependencies import check_package_version; check_package_version('exllamav3', '$floor')")
 

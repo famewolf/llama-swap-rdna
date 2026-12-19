@@ -284,9 +284,7 @@ The set was last revised on **2026-10-05** against master `e117148a4`. Since the
 | PR | area | what | how | status upstream |
 |---|---|---|---|---|
 | [#28265](https://github.com/ggml-org/llama.cpp/pull/28265) | models | Qwen3.5-family delta-net out-proj 2D (+6-9% batched TG on Strix Halo) | `LLAMA_PATCHES` | open |
-| [#25592](https://github.com/ggml-org/llama.cpp/pull/25592) | server | exact-position checkpoint restore (hybrid/recurrent) | `LLAMA_PATCHES` | open |
 | [#25666](https://github.com/ggml-org/llama.cpp/pull/25666) | Vulkan | no MMVQ for speculative-decode steps on AMD | `patches/25666-rebased.patch` | open, conflicts with master |
-| [#28333](https://github.com/ggml-org/llama.cpp/pull/28333) | spec | zero the MTP carrier at sequence start (deterministic MTP output) | `patches/28333-rebased.patch` | open |
 
 Why each patch is carried as a file rather than a PR number is in [patches/README.md](patches/README.md).
 
