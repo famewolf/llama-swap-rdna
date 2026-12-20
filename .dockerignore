@@ -4,6 +4,7 @@
 !config/
 !patches/
 !scripts/
+!exl3-ablation/
 scripts/__pycache__/
 __pycache__/
 *.pyc

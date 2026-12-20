@@ -371,6 +371,12 @@ ARG BUILD_DATE=""
 # ── Vulkan builder: Ubuntu 24.04 ABI + modern glslc ────────────────────
 
 FROM ubuntu:24.04 AS vulkan-builder
+# Pin the llama.cpp prebuilt-UI bucket version. "latest" restructured on
+# 2026-12-09 (no bundle[hash].js/workbox assets) and fails ui-assets
+# validation for the pinned llama.cpp commits; b10021 is the last numbered
+# dist with the expected layout. tools/ui CMake reads ENV{HF_UI_VERSION}.
+ARG HF_UI_VERSION=b10021
+ENV HF_UI_VERSION=${HF_UI_VERSION}
 ARG GLSLC_SUITE
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -911,6 +917,8 @@ ENV ROCM_PATH=/opt/rocm \
 
 FROM rocm-toolchain-${ROCM_CHANNEL} AS rocm-builder
 ARG AMDGPU_TARGETS
+ARG HF_UI_VERSION=b10021
+ENV HF_UI_VERSION=${HF_UI_VERSION}
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV AMDGPU_TARGETS=${AMDGPU_TARGETS}
@@ -1024,6 +1032,12 @@ ARG EXL3_COMMIT
 ARG TABBY_REPO
 ARG TABBY_BRANCH
 ARG TABBY_COMMIT
+# Vendored runtime abliteration (andrevp/Qwen3.8-27B-EXL3-3.5bpw-heretic, Apache-2.0).
+# The TabbyAPI patch in the exl3 stage below imports it (PYTHONPATH already
+# carries /opt/exl3/exllamav3, see the exl3-server launcher) and applies it
+# after load only when the model dir carries abliteration.safetensors;
+# stock model dirs are unaffected.
+COPY exl3-ablation/exl3_ablation.py /opt/exl3/exllamav3/exl3_ablation.py
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git build-essential ca-certificates ccache python3.12-venv python3.12-dev \
@@ -1099,6 +1113,68 @@ mkdir -p models
 # The image's Qwen templates, selectable with --prompt-template qwen-fixed / qwen-sharp.
 ln -s /etc/llama-swap/templates/qwen-fixed.jinja /opt/exl3/tabbyAPI/templates/qwen-fixed.jinja
 ln -s /etc/llama-swap/templates/qwen-sharp.jinja /opt/exl3/tabbyAPI/templates/qwen-sharp.jinja
+
+echo "=== Heretic ablation patch (TabbyAPI exllamav3 backend) ==="
+# After the target model's load_gen completes (end of the load method, just
+# before create_generator), apply the EXL3 abliteration sidecar when the
+# model dir carries one. Fail-soft: any error serves the original model.
+python3 - <<'PYEOF'
+import pathlib
+p = pathlib.Path("/opt/exl3/tabbyAPI/backends/exllamav3/model.py")
+t = p.read_text()
+anchor = "\n    async def create_generator(self):"
+assert t.count(anchor) == 1, "create_generator anchor not found exactly once"
+block = '''
+        # llama-swap-rdna: apply EXL3 abliteration sidecar when present (heretic builds)
+        try:
+            import exl3_ablation as _exl3_ablation
+            if (self.model_dir / "abliteration.safetensors").is_file():
+                _n = _exl3_ablation.apply(self.model, str(self.model_dir.resolve()))
+                xlogger.info(f"exl3_ablation: applied to {_n} projections ({self.model_dir})")
+        except Exception:
+            xlogger.exception("exl3_ablation failed; serving unabliterated model")
+'''
+p.write_text(t.replace(anchor, block + anchor, 1))
+print("patched", p)
+PYEOF
+python3 -m py_compile /opt/exl3/tabbyAPI/backends/exllamav3/model.py
+PYTHONPATH=/opt/exl3/exllamav3${PYTHONPATH:+:$PYTHONPATH} python3 -c "import exl3_ablation; print('exl3_ablation import OK')"
+
+echo "=== Muse Glimmer commentary parser patch (TabbyAPI) ==="
+# Upstream theroyallab/tabbyAPI 6c24cb59ba73 ("Parser: Add Muse Glimmer
+# commentary recipient"), adapted to the pinned TABBY_COMMIT: keep the
+# pinned 1-arg _resolve_channel signature, route commentary to content,
+# and gate grammars to user messages via opens_content.
+python3 - <<'PYEOF'
+import pathlib
+p = pathlib.Path("/opt/exl3/tabbyAPI/endpoints/OAI/utils/stream_parser.py")
+t = p.read_text()
+old = '''        if recipient == "self":
+            return REASONING
+        if recipient and recipient != "user":
+            return TOOL
+        # to=user and messages without a recipient
+        return CONTENT
+'''
+new = '''        if recipient == "self":
+            return REASONING
+        if recipient and recipient not in ("user", "commentary"):
+            return TOOL
+        # to=user, to=commentary and messages without a recipient
+        return CONTENT
+
+    def opens_content(self, header: str) -> bool:
+        # Commentary is shown as content, but a response format applies to
+        # the answer, so a grammar waits for the message to the user
+        recipient = re.search(r"\\bto=([^\\s<]+)", header)
+        recipient = recipient.group(1) if recipient else None
+        return recipient in (None, "user")
+'''
+assert t.count(old) == 1, "glimmer _resolve_channel anchor not found exactly once"
+p.write_text(t.replace(old, new, 1))
+print("patched", p)
+PYEOF
+python3 -m py_compile /opt/exl3/tabbyAPI/endpoints/OAI/utils/stream_parser.py
 
 # PyTorch's wheels bundle rocBLAS/hipBLASLt/MIOpen/AOTriton kernels for every
 # ROCm GPU (~7 GB); the extension only ever runs on EXL3_TARGETS. Files named
