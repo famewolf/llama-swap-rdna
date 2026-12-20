@@ -59,3 +59,11 @@ described. Verified the same day by a local `--target llama-vulkan` build on
 master `ec9281505`. The local patch had in fact already gone stale --
 its `src/llama-arch.h` hunk no longer applied -- so this was not optional
 tidying; keeping it would have failed the build a second time.
+
+## Retired 2026-12-20
+- 25666-rebased.patch moved to retired/: after LLAMA_COMMIT was brought to upstream
+  07fd344e1, the patch applies to upstream but no longer applies to the RDNA build
+  tree (SelfRef's ggml-vulkan.cpp diverges from upstream context, and the same
+  patches are applied to BOTH builds). Upstream PR #25666 is still unmerged; if
+  the MMVQ speculative-decode regression shows on a discrete GPU, regenerate the
+  patch against the merged RDNA tree and re-add.
