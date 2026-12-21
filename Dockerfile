@@ -358,7 +358,7 @@ ARG AUDIOCPP_COMMIT="main"
 #   qwen-sharp.jinja -- peculiar-ragdoll's Qwen-Sharp-Chat-Templates: froggeric's
 #                       template rebased with a terseness system prompt spliced in
 #                       (opt out per request with chat_template_kwargs {"terse": false})
-ARG QWEN_TEMPLATE_URL="https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates/resolve/main/qwen3/chat_template.jinja"
+ARG QWEN_TEMPLATE_URL="https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates/resolve/855bffc49448e299789730ff92c9b8d834d6cc14/chat_template.jinja"
 ARG QWEN_SHARP_TEMPLATE_URL="https://huggingface.co/peculiar-ragdoll/Qwen-Sharp-Chat-Templates/resolve/main/chat_template.jinja"
 
 # ── Final-stage cache key ──────────────────────────────────────────────
