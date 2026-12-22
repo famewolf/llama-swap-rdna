@@ -87,6 +87,40 @@ models:
       --reasoning-start-token "<think>" --reasoning-end-token "</think>"
       --tool-format qwen3_coder --prompt-template qwen-sharp
 
+  # Muse Glimmer 1.5 30B GGUF on stock Vulkan llama-server + INT4 DFlash-2
+  # drafter. Draft depth: --spec-draft-n-max 3 (7900 XTX sweep reddit
+  # 1yqbksd: Vulkan optimum 3, 15 slower than no draft on prose; engine
+  # default is already 3, pinned here so preset drift cannot raise it).
+  # Mirrors the Dec21 verified test flags (-fa, q8_0 KV, 196608 ctx, np1,
+  # jinja, no mmproj) with depth lowered 7 -> 3 per that sweep.
+  "glimmer-vulkan":
+    cmd: >
+      llama-server
+      -m /models/gguf/muse-glimmer/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
+      --model-draft /models/gguf/muse-glimmer/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      -ngld 99
+      --spec-type draft-dflash --spec-draft-n-max 3
+      --flash-attn on
+      --ctx-size 196608
+      --cache-type-k q8_0 --cache-type-v q8_0
+      -np 1 --jinja --no-mmproj
+
+  # Muse Glimmer 1.5 30B on EXL3 (vcruz305 DFlash2 draft). Draft depth:
+  # -ndt 7 (RX 9070 EXL3 bench reddit 1yooft8: -ndt7 ~ -ndt15 speed at
+  # higher acceptance; engine default is block_size-1 = 15 via dflash2
+  # caps, so pin 7 explicitly). Mirrors the Dec21 standalone test args
+  # (scratch docktest.sh glimmer arm).
+  "glimmer-exl3":
+    cmd: >
+      exl3-server --host 127.0.0.1 --port ${PORT} --disable-auth true
+      --model-dir /models/exl3 --model-name Muse-Glimmer-1.5-30B-exl3-3.5bpw
+      --max-seq-len 196608 --cache-size 196608 --cache-mode Q8
+      --chunk-size 4096 --max-batch-size 1 --warmup true
+      --sysmem-recurrent-cache 4096
+      --draft-mode model --draft-model-dir /models/exl3
+      --draft-model-name Muse-Glimmer-1.5-30B-DFlash2-SAGE-REXL3-4.00bpw
+      --draft-cache-mode Q4 -ndt 7
+
   "whisper":
     checkEndpoint: /v1/audio/transcriptions/
     cmd: >
