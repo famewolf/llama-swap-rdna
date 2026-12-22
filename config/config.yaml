@@ -103,7 +103,7 @@ models:
       --flash-attn on
       --ctx-size 196608
       --cache-type-k q8_0 --cache-type-v q8_0
-      -np 1 --jinja --no-mmproj
+      -np 1 --jinja --no-mmproj --port ${PORT}
 
   # Muse Glimmer 1.5 30B on EXL3 (vcruz305 DFlash2 draft). Draft depth:
   # -ndt 7 (RX 9070 EXL3 bench reddit 1yooft8: -ndt7 ~ -ndt15 speed at
