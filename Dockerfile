@@ -1063,7 +1063,7 @@ python3.12 -m venv /opt/exl3/venv
 . /opt/exl3/venv/bin/activate
 pip install --no-cache-dir --upgrade pip
 pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/rocm7.2
-pip install --no-cache-dir tokenizers "numpy>=2.1" rich typing_extensions safetensors ninja \
+pip install --no-cache-dir tokenizers==0.23.3 "numpy>=2.1" rich typing_extensions safetensors ninja \
     pillow pyyaml marisa_trie pydantic "llguidance>=1.7.0" setuptools wheel \
     "fastapi-slim>=0.115" "pydantic>=2.11,<3" ruamel.yaml "uvicorn>=0.28.1" "jinja2>=3.0.0" loguru \
     "sse-starlette>=2.2.0" packaging aiofiles aiohttp async_lru psutil "httptools>=0.5.0" requests uvloop
