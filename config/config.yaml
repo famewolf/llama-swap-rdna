@@ -120,7 +120,7 @@ models:
             reasoning_effort: "low"
 
   # Muse Glimmer 1.5 30B on EXL3 (vcruz305 DFlash2 draft). Draft depth:
-  # -ndt 7 (RX 9070 EXL3 bench reddit 1yooft8: -ndt7 ~ -ndt15 speed at
+  # --draft-num-tokens 7 (RX 9070 EXL3 bench reddit 1yooft8: 7 ~ 15 speed at
   # higher acceptance; engine default is block_size-1 = 15 via dflash2
   # caps, so pin 7 explicitly). Mirrors the Dec21 standalone test args
   # (scratch docktest.sh glimmer arm).
@@ -133,7 +133,7 @@ models:
       --sysmem-recurrent-cache 4096
       --draft-mode model --draft-model-dir /models/exl3
       --draft-model-name Muse-Glimmer-1.5-30B-DFlash2-SAGE-REXL3-4.00bpw
-      --draft-cache-mode Q4 -ndt 7
+      --draft-cache-mode Q4 --draft-num-tokens 7
     filters:
       setParamsByID:
         "small-model":
