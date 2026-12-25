@@ -43,7 +43,10 @@ Benchmarks (RX 7900 XTX, gfx1100):
   single session 90.7 t/s; 3 concurrent sessions 81.7 t/s aggregate
   (per-request ~27–33 t/s). Batching did not beat single-session
   throughput for short generations; re-measure with longer outputs
-  before claiming a batching win.
+  before claiming a batching win. Raw tps understates Glimmer: the
+  OpenChamber tps meter read ~50 t/s for Glimmer vs ~80 t/s for
+  Qwen3.8-27B, yet Glimmer felt faster (lower TTFT, different model
+  layers). Judge by TTFT + end-to-end time, not decode tps alone.
 
 ## What's inside
 
