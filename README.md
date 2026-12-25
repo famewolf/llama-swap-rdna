@@ -35,6 +35,15 @@ Benchmarks (RX 7900 XTX, gfx1100):
 - Muse Glimmer 1.5 EXL3 3.5bpw + vcruz305 DFlash2 draft: code decode
   37.7 t/s without draft → **69.5 t/s** with DFlash2. Preset flags:
   `--draft-num-tokens 7` (EXL3), `--spec-draft-n-max 7` (Vulkan).
+- Glimmer live config (`swap.yaml.glimmer-fw`): `--max-batch-size 3`,
+  `--max-seq-len 262144 --cache-size 262144 --cache-mode Q8`,
+  `--draft-num-tokens 11`. Max batch size is 3 — batching above 1
+  requires the DFlash2 batch fix (see CHANGELOG). Aggregate tps measured
+  on `local-gfx1100-exl3-hisbisect3` (2026-12-25, 200-token requests):
+  single session 90.7 t/s; 3 concurrent sessions 81.7 t/s aggregate
+  (per-request ~27–33 t/s). Batching did not beat single-session
+  throughput for short generations; re-measure with longer outputs
+  before claiming a batching win.
 
 ## What's inside
 
