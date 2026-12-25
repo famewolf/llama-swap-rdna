@@ -11,6 +11,31 @@ The [llama-swap](https://github.com/mostlygeek/llama-swap) `unified-vulkan` imag
 
 Both llama.cpp backends are built with runtime CPU dispatch (`GGML_CPU_ALL_VARIANTS`), so one image gets AVX2 on Zen 3 and AVX-512/VNNI/BF16 on Zen 4/5 for CPU-offloaded layers. Every engine is built once per backend from one resolved commit, so each ships as a matched Vulkan/ROCm pair — pick the backend per model in your llama-swap config.
 
+## Deployment: single gfx1100 card (RX 7900 XTX)
+
+This fork's deployment is optimized for **one RX 7900 XTX (gfx1100)**. Upstream
+SelfRef builds span multiple chipsets (gfx1100, gfx1101, gfx1151); the local
+stack deliberately tunes for gfx1100 only — draft depths, KV settings and
+kernel choices below are measured on that one card, not multi-chipset defaults.
+
+Current build (2026-12-25): image `local-gfx1100-exl3-hisbisect3`, EXL3
+branch `exp/his-bisect-glimmer` @ `773b05d3`, TabbyAPI `6c24cb59`,
+llama.cpp `3de52ac3`, llama-swap `5fba747b`. Compose file
+`docker-compose-local.yml` (the live file; `docker-compose.yml` is a generic
+template) with `HSA_ENABLE_SDMA=0` and `EXL3_ADAPTIVE_DRAFT=0.4`.
+`swap.yaml` is a symlink to `swap.yaml.glimmer-fw` (Muse Glimmer EXL3 +
+DFlash2 draft). Revert instructions and the full config live in
+`rdna3-standalone/README.md` on dock5820.
+
+Benchmarks (RX 7900 XTX, gfx1100):
+
+- Qwen3.8-27B EXL3 3.5bpw + DFlash2 draft: 100k cold prompt prefill
+  825 t/s, decode 59.96 t/s (29% draft acceptance); 8k decode 213–221 t/s,
+  30k 194.8 t/s, 100k 116.4 t/s.
+- Muse Glimmer 1.5 EXL3 3.5bpw + vcruz305 DFlash2 draft: code decode
+  37.7 t/s without draft → **69.5 t/s** with DFlash2. Preset flags:
+  `--draft-num-tokens 7` (EXL3), `--spec-draft-n-max 7` (Vulkan).
+
 ## What's inside
 
 | Engine | Vulkan (all tags) | ROCm (`:full`/`:latest` only) |
