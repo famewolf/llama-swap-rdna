@@ -137,15 +137,15 @@ models:
       --draft-cache-mode Q4 --draft-num-tokens 7
     filters:
       setParamsByID:
-        "small-model":
+        "glimmer-exl3-small-model":
           chat_template_kwargs:
             enable_thinking: false
             reasoning_effort: "low"
-        "small-notools":
+        "glimmer-exl3-small-notools":
           chat_template_kwargs:
             enable_thinking: false
             reasoning_effort: "low"
-        "qwen3-uncensored":
+        "glimmer-exl3-qwen3-uncensored":
           chat_template_kwargs:
             enable_thinking: false
             reasoning_effort: "low"
