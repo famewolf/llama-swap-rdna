@@ -345,7 +345,9 @@ ARG EXL3_BRANCH=rdna
 ARG EXL3_COMMIT=""
 ARG TABBY_REPO=https://github.com/theroyallab/tabbyAPI.git
 ARG TABBY_BRANCH=main
-ARG TABBY_COMMIT=""
+# Pinned to the last TabbyAPI commit whose exllamav3 floor (1.6.8) fits the
+# fork's 1.7.0; main raised the floor to 1.7.3 (d3b584f) ahead of the fork.
+ARG TABBY_COMMIT="ebb43d5c63df44ce0cf8cb3e3336d2990c909d04"
 
 # ── whisper.cpp, stable-diffusion.cpp, audio.cpp ───────────────────────
 # Revisions (branch, tag or sha) of the other engines; their default branches.
