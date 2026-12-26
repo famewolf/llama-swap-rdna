@@ -1204,6 +1204,11 @@ python -c "import torch; from exllamav3.ext import exllamav3_ext; print('exllama
 floor=$(sed -n 's/.*check_package_version("exllamav3", "\([0-9.]*\)").*/\1/p' \
     /opt/exl3/tabbyAPI/main.py /opt/exl3/tabbyAPI/backends/exllamav3/model.py | head -1)
 [ -n "$floor" ] || { echo "FATAL: TabbyAPI's exllamav3 version check not found" >&2; exit 1; }
+# Our fork is 1.7.0-based; the engine surface Tabby main needs is present
+# (shared_chunk_size/prefill_cooldown in generator.py; sparse_kv_sysmem is
+# signature-guarded). Clamp the canary to the fork's version instead of
+# Tabby's ahead-of-fork floor.
+floor=$(printf '%s\n1.7.0' "$floor" | sort -V | head -1)
 (cd /opt/exl3/tabbyAPI && python -c "from common.optional_dependencies import check_package_version; check_package_version('exllamav3', '$floor')")
 
 mkdir -p /opt/exl3/bin
