@@ -1167,8 +1167,14 @@ new = '''        if recipient == "self":
         recipient = recipient.group(1) if recipient else None
         return recipient in (None, "user")
 '''
-assert t.count(old) == 1, "glimmer _resolve_channel anchor not found exactly once"
-p.write_text(t.replace(old, new, 1))
+# Upstream merged the Glimmer commit (6c24cb59) into main, so the anchor is
+# already applied there: skip when the commentary handling is present.
+if 'recipient not in ("user", "commentary")' in t:
+    print("glimmer patch already upstream; skipping")
+elif t.count(old) == 1:
+    p.write_text(t.replace(old, new, 1))
+else:
+    raise AssertionError("glimmer _resolve_channel anchor not found exactly once")
 print("patched", p)
 PYEOF
 python3 -m py_compile /opt/exl3/tabbyAPI/endpoints/OAI/utils/stream_parser.py
