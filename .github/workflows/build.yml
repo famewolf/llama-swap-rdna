@@ -51,6 +51,14 @@ on:
         description: "upstream llama-swap PR numbers to merge (space-separated); empty = Dockerfile default"
         required: false
         default: ""
+      exl3_repo:
+        description: "exllamav3 repo URL (e.g. https://github.com/SelfRef/exllamav3-rdna.git for a one-off upstream build); empty = Dockerfile default (famewolf fork)"
+        required: false
+        default: ""
+      exl3_branch:
+        description: "exllamav3 branch/tag/sha; empty = Dockerfile default (rdna)"
+        required: false
+        default: ""
 
 concurrency:
   group: build-${{ github.ref }}
@@ -101,6 +109,8 @@ jobs:
           LLAMA_PATCHES: ${{ github.event.inputs.llama_patches }}
           LLAMA_SWAP_COMMIT: ${{ github.event.inputs.llama_swap_commit }}
           LLAMA_SWAP_PATCHES: ${{ github.event.inputs.llama_swap_patches }}
+          EXL3_REPO: ${{ github.event.inputs.exl3_repo }}
+          EXL3_BRANCH: ${{ github.event.inputs.exl3_branch }}
         run: |
           scripts/resolve-refs.sh | tee /tmp/build-args
           { echo 'build_args<<EOF'; cat /tmp/build-args; echo 'EOF'; } >> "$GITHUB_OUTPUT"

@@ -338,7 +338,9 @@ ARG RDNA_COMMIT=""
 # ROCm 7.2 builds and the fork is tested on 7.2.4 (= ROCM_VERSION).
 ARG WITH_EXL3=true
 ARG EXL3_TARGETS="gfx1100;gfx1101;gfx1151"
-ARG EXL3_REPO=https://github.com/SelfRef/exllamav3-rdna.git
+# famewolf fork (carries our cherry-picks onto SelfRef's rdna base); override
+# with EXL3_REPO/EXL3_BRANCH (e.g. SelfRef's rdna) for a one-off upstream build.
+ARG EXL3_REPO=https://github.com/famewolf/exllamav3-rdna.git
 ARG EXL3_BRANCH=rdna
 ARG EXL3_COMMIT=""
 ARG TABBY_REPO=https://github.com/theroyallab/tabbyAPI.git
