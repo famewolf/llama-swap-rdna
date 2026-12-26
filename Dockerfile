@@ -313,8 +313,8 @@ ARG LLAMA_PATCHES_HEADS=""
 # drafting, the build FAILS instead of shipping a plain llama.cpp under the
 # -rdna name.
 ARG WITH_RDNA=true
-ARG RDNA_REPO=https://github.com/SelfRef/llama.cpp-rdna.git
-ARG RDNA_BRANCH=rdna
+ARG RDNA_REPO=https://github.com/famewolf/llama.cpp-rdna.git
+ARG RDNA_BRANCH=dev
 ARG RDNA_COMMIT=""
 
 # ── exllamav3 for RDNA3 (TabbyAPI) ─────────────────────────────────────
