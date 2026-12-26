@@ -14,7 +14,9 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 LOCK="templates.lock"
-FIXED_URL="${QWEN_TEMPLATE_URL:-https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates/resolve/main/chat_template.jinja}"
+# Upstream split the repo into qwen3/ and qwen4/ subdirs (Dec 2026); the
+# shipped qwen-fixed template is the qwen3 (qwen3.8) line.
+FIXED_URL="${QWEN_TEMPLATE_URL:-https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates/resolve/main/qwen3/chat_template.jinja}"
 SHARP_URL="${QWEN_SHARP_TEMPLATE_URL:-https://huggingface.co/peculiar-ragdoll/Qwen-Sharp-Chat-Templates/resolve/main/chat_template.jinja}"
 UPDATE=0
 [ "${1:-}" = "--update" ] && UPDATE=1
