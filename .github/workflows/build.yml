@@ -17,13 +17,6 @@ on:
       - patches/**
       - scripts/**
       - .github/workflows/build.yml
-  schedule:
-    # Rebuild every 3 days from the current default branches of llama-swap,
-    # llama.cpp (+ llama.cpp-rdna), whisper.cpp, stable-diffusion.cpp,
-    # audio.cpp and exllamav3-rocm,
-    # with the current heads of the merged PRs. Scheduled runs publish both
-    # images.
-    - cron: "0 4 */3 * *"
   workflow_dispatch:
     inputs:
       rocm:
